@@ -17,5 +17,10 @@ Made by JW Productions and shared free.
 ## Use it
 Download `JW Pads.html` and open it in Chrome, Edge or Brave. Click once on the page so the browser lets it make sound, then play with the keyboard.
 
+## Look
+Dark by default, with a light theme switch at the top right.
+
 ## Licence
 MIT. Free to use, change and share. See `LICENSE`. What you record with it is yours.
+
+The file embeds the Inter typeface, Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter), used under the SIL Open Font License 1.1. See `OFL-1.1.txt`.
