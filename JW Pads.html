@@ -125,6 +125,38 @@
   .seg{display:flex;gap:3px;margin-bottom:7px}
   .seg button{flex:1;height:24px;padding:0;font-size:10.5px;border-radius:5px;background:#2a2a31;border:1px solid #3a3a44;color:#9a9aa6;cursor:pointer}
   .seg button.on{background:var(--mel);border-color:#9fd0ff;color:#04121f;font-weight:700}
+  /* acid: a live bass-line synth with its own step editor */
+  :root{--acid:#c6f432}
+  #tab-acid{flex:1;display:flex;flex-direction:column;gap:10px;min-height:600px}
+  .ac-top{display:flex;gap:10px;align-items:stretch}
+  .ac-box{background:linear-gradient(180deg,#202026,#15151a);border:1px solid #2e2e37;border-radius:10px;padding:12px 14px}
+  .ac-left{width:270px;flex:none;display:flex;flex-direction:column;gap:8px}
+  .ac-left .btnrow{margin-top:0}
+  .ac-left select{width:100%;padding:6px}
+  .ac-left .seg{margin:0}
+  .ac-left .seg button.on{background:var(--acid);border-color:#e4ff8a;color:#141a00}
+  .runbtn{background:#26262d;border:1px solid #3a3a44;border-top:4px solid var(--acid);color:var(--txt);border-radius:10px;padding:10px;font-size:17px;font-weight:700;letter-spacing:2px;cursor:pointer}
+  .runbtn small{display:block;font-size:10px;font-weight:400;letter-spacing:.6px;color:var(--dim);text-transform:uppercase;margin-top:3px}
+  .runbtn.on{background:#2c3312;box-shadow:0 0 22px -6px var(--acid)}
+  #drplay{border-top-color:var(--drums)} #drplay.on{background:#3a3020;box-shadow:0 0 22px -6px var(--drums)}
+  .ac-run{display:flex;gap:8px} .ac-run .runbtn{flex:1;font-size:14px;letter-spacing:1.5px;padding:10px 4px}
+  .runbtn.wait{outline:2px dashed var(--dim);outline-offset:-4px}
+  #acknobs{flex:1;display:flex;gap:14px;align-items:flex-end;justify-content:space-around;flex-wrap:wrap}
+  #acknobs .kn{--sz:60px} #acknobs .kn.big{--sz:104px} #acknobs .kn span{font-size:10.5px}
+  .ac-meter{width:34px;flex:none;display:flex;justify-content:center;padding:12px 0}
+  .ac-meter .led{width:11px;height:100%}
+  .ac-edit{flex:1;display:flex}
+  #acgrid{flex:1;display:grid;grid-template-columns:112px repeat(16,1fr);grid-auto-rows:minmax(14px,1fr);gap:3px}
+  #acgrid .lb{font-size:10.5px;color:var(--dim);display:flex;align-items:center;justify-content:flex-end;padding-right:8px;letter-spacing:.5px;white-space:nowrap}
+  #acgrid .lb.nt{cursor:pointer} #acgrid .lb.nt:hover{color:var(--txt)} #acgrid .lb.key{color:#c9c9d3}
+  #acgrid .c{background:#17171b;border-radius:4px;cursor:pointer;border:1px solid transparent;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#111;line-height:1}
+  #acgrid .c.d.on{background:var(--drums)} #acgrid .lb.dr{cursor:pointer;color:#c9c9d3} #acgrid .lb.dr i{font-style:normal;padding:0 4px;color:var(--dim)} #acgrid .lb.dr i:hover{color:var(--txt)}
+  #acgrid .c.sc{background:#24242b} #acgrid .c.b4{border-left-color:#4a4a55}
+  #acgrid .c:hover{border-color:#5a5a66}
+  #acgrid .c.on{background:var(--acid);box-shadow:0 0 10px -3px var(--acid)}
+  #acgrid .c.f{background:#1d1d22} #acgrid .c.f.gap{margin-top:8px} #acgrid .lb.gap{margin-top:8px}
+  #acgrid .c.f.on{background:var(--perc);box-shadow:none} #acgrid .c.f-s.on{background:var(--mel)} #acgrid .c.f-u.on,#acgrid .c.f-d.on{background:var(--play)}
+  #acgrid .c.now{border-color:#fff}
   /* library */
   #lib{position:fixed;inset:0;background:rgba(8,8,10,.8);z-index:8;display:flex;align-items:center;justify-content:center}
   #lib .box{width:min(900px,94vw);height:min(680px,90vh);background:var(--panel);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;overflow:hidden}
@@ -169,6 +201,7 @@
 <div class="tabs wrap">
   <button data-tab="pads" class="on">Pads</button>
   <button data-tab="mixer">Mixer</button>
+  <button data-tab="acid">Acid</button>
   <span class="sp"></span>
   <button id="resetall">Reset everything</button>
 </div>
@@ -181,7 +214,7 @@
     <h2>Play — finger-drum on top, live</h2>
     <div class="grid play" id="play"></div>
     <div class="hint">
-      <b>Keyboard:</b> loops on <b>1 2 3 4 · Q W E R · A S D F</b>, live hits on <b>Z X C V B N M ,</b> &nbsp;·&nbsp; <b>Space</b> = stop all loops<br>
+      <b>Keyboard:</b> loops on <b>1 2 3 4 · Q W E R · A S D F</b>, live hits on <b>Z X C V B N M ,</b> &nbsp;·&nbsp; <b>5</b> = acid line, <b>6</b> = its drums &nbsp;·&nbsp; <b>Space</b> = stop all loops<br>
       <b>Click a pad</b> to pick it, then shape it on the right. <b>Right-click a pad</b> to pick it without playing it. Double-click any slider to reset it.
     </div>
   </div>
@@ -193,11 +226,28 @@
   <div class="hint"><b>Drag a knob up or down</b> to turn it (hold Shift for fine moves, or use the mouse wheel). <b>Double-click</b> any knob or fader to reset it. <b>Click a channel's top</b> to play that pad. Reverb, delay and chorus live in the Master section on the right.</div>
 </div>
 
+<div id="tab-acid" class="wrap hide">
+  <div class="ac-top">
+    <div class="ac-box ac-left">
+      <div class="ac-run"><button id="acplay" class="runbtn">ACID LINE<small></small></button><button id="drplay" class="runbtn">DRUMS<small></small></button></div>
+      <div class="seg" id="acwave"><button data-w="saw">Saw</button><button data-w="square">Square</button></div>
+      <select id="acpreset" title="Ready-made lines to start from"></select>
+      <div class="btnrow"><button class="tb" id="acrand">Random in key</button><button class="tb" id="acclear">Clear</button></div>
+      <div class="btnrow"><button class="tb" id="acmid" title="Saves the 16 steps as a MIDI file you can drop into FL Studio">Save as MIDI</button></div>
+      <div class="hint" id="acmidist"><b>Play it on your keyboard</b> while this tab is open: <b>A S D F G H J K L</b> are the notes of A minor, <b>W R T U I</b> the notes in between. <b>Z</b> / <b>X</b> = lower / higher (<span id="ackoct"></span>). Hold <b>Shift</b> for an accent. Hold one key and press another to slide.</div>
+    </div>
+    <div class="ac-box" id="acknobs"></div>
+    <div class="ac-box ac-meter"><div class="led"><i></i></div></div>
+  </div>
+  <div class="ac-box ac-edit"><div id="acgrid"></div></div>
+  <div class="hint"><b>Click a square</b> to put a note on that step, click it again for silence. <b>Accent</b> hits a step harder, <b>Slide</b> glides into the next note. <b>Turn Cutoff and Resonance while it plays</b>: that is the acid sound. Brighter rows are in A minor, the key of the pads. The bottom four rows are <b>drums</b>: click once for a hit, twice for two quick hits; the arrows by a drum's name change its sound. Key <b>5</b> starts and stops the line, key <b>6</b> the drums (on this tab the letter keys play notes, so the pads' keys work on the Pads and Mixer tabs); both follow the BPM and Swing at the top.</div>
+</div>
+
 <div id="lib" class="hide">
   <div class="box">
     <div class="top"><b id="libttl">Sound library</b><input id="libq" type="search" placeholder="Search 1000+ sounds: kick, conga, warm, bright..."><button class="tb" id="libclose">Close</button></div>
     <div class="mid"><div id="cats"></div><div id="rows"></div></div>
-    <div class="bot"><span id="libinfo">Click a sound to hear it.</span><span class="sp"></span><button class="tb pri" id="libuse">Put on this pad</button></div>
+    <div class="bot"><span id="libinfo">Click a sound to hear it.</span><span class="sp"></span><button class="tb hide" id="libdelall">Remove all my sounds</button><button class="tb hide" id="libdel">Remove this sound</button><button class="tb" id="libadd" title="WAV, MP3, M4A or FLAC. You can also drop files anywhere on this window.">Add my own sounds…</button><input type="file" id="libfile" accept="audio/*,.wav,.mp3,.m4a,.flac" multiple class="hide"><button class="tb pri" id="libuse">Put on this pad</button></div>
   </div>
 </div>
 
@@ -485,6 +535,7 @@ function render(snd, note, lenSec){
   return job;
 }
 async function renderNow(snd, note, lenSec){
+  if(snd.smp) return sampleBuf(snd);     // his own sample: play the recording, nothing to synthesize
   ensureNoise();
   const fs = Array.isArray(note) ? note : [note ?? snd.def];
   const len = snd.sus ? (lenSec || snd.hold) : 0;
@@ -560,20 +611,194 @@ const MPARAMS = {
   rev:{nm:'Amount',min:0,max:150,def:90,f:v=>v+'%'}, dlyFb:{nm:'Repeats',min:0,max:85,def:38,f:v=>v+'%'}, dly:{nm:'Amount',min:0,max:150,def:90,f:v=>v+'%'},
   cho:{nm:'Chorus',min:0,max:150,def:90,f:v=>v+'%'}, glue:{nm:'Glue',min:0,max:100,def:35,f:v=>v+'%'}, vol:{nm:'Master',min:0,max:100,def:80,f:v=>v+'%'},
 };
+/* ============================================================
+   ACID — a live one-voice bass synth (saw or square into a
+   resonant low-pass filter) with a 16-step line: note, accent,
+   slide, octave. Unlike the pads it is not pre-rendered: it is
+   made live, so the Cutoff and Resonance knobs can be turned
+   while it plays. It follows the same clock, BPM and swing.
+   Kept out of the sound library on purpose.
+   ============================================================ */
+const ACID_ROOT = 55;                                           // A1, the key of the pads
+const acidHz = v => 70*Math.pow(2, v/100*7);                    // cutoff knob: 70 Hz .. 9 kHz
+const ASPEC = {
+  cut:{nm:'Cutoff',min:0,max:100,def:38,f:v=>Math.round(acidHz(v))+' Hz'}, res:{nm:'Resonance',min:0,max:100,def:72,f:v=>v+'%'},
+  env:{nm:'Envelope',min:0,max:100,def:55,f:v=>v+'%'}, dec:{nm:'Decay',min:0,max:100,def:35,f:v=>v+'%'},
+  acc:{nm:'Accent',min:0,max:100,def:60,f:v=>v+'%'}, drive:{nm:'Drive',min:0,max:100,def:12,f:v=>v+'%'},
+  tune:{nm:'Tune',min:-12,max:12,def:0,f:v=>(v>0 ? '+' : '')+v+' st'}, vol:{nm:'Volume',min:0,max:100,def:70,f:v=>v+'%'},
+  dly:{nm:'Delay',min:0,max:100,def:0,f:v=>v+'%'}, rev:{nm:'Reverb',min:0,max:100,def:0,f:v=>v+'%'}, dvol:{nm:'Drums',min:0,max:100,def:80,f:v=>v+'%'},
+};
+// the drum rows under the line: 0 = nothing, 1 = a hit, 2 = two quick hits inside the step
+const DRUM_ROWS = [['Kick','kick-deep-45-mid','Kicks','1000100010001000'], ['Clap','clap-classic-warm-long','Claps','0000100000001000'], ['Closed hat','hat-closed-noise-bright-mid','Hats','1111111111111112'], ['Open hat','','Hats','0000000000000000']];
+function drumDefaults(){ return DRUM_ROWS.map(([nm,id,cat,p])=>({snd: BYID[id] ? id : (LIB.find(s=>s.cat===cat && /open/.test(s.id)) || LIB.find(s=>s.cat===cat)).id, st:[...p].map(Number)})); }
+// a line is 16 steps written as text: a number = semitones above A, "-" = silence, then a = accent, s = slide, u = an octave up (uu = two, uuu = three), d = an octave down
+const ACID_PRESETS = [
+  ['Roller',  '0 0 12a 0 0 3 0s 12 0 0 10a 0 0 7s 5 3'],
+  ['Off the kick', '7 7 7 7 - 7 7 7 10 10 7 7 - 7 7 7'],
+  ['Eight step', '2uuuas 2u 3ua 3uua 3u 6uua 6u 3uua 2uuuas 2u 3ua 3uua 3u 6uua 6u 3uua'],
+  ['Squelch', '0a - 0 0s 12 - 0 3a - 0 0s 10 - 0 12a 7'],
+  ['Climb',   '0 - 3 - 5a - 7 0s 12 - 10 - 8a 7 5s 3'],
+  ['Hypno',   '0 0 0 0a 0 0 12s 0 0 0 0 0a 0 3 0 12a'],
+  ['Stabs',   '0a - - 0 - - 0a - 3a - - 3 - 5s 7 -'],
+  ['Octaves', '0 0u 0 0u 0a 0u 0 0us 3 3u 3 3u 5a 5u 7s 7u'],
+];
+function acidParse(txt){ return txt.trim().split(/\s+/).slice(0,16).map(w=>{ const m = /^(-|\d+)([asud]*)$/.exec(w) || ['','-',''];
+  return {n: m[1]==='-' ? -1 : Math.min(12, +m[1]), a: +m[2].includes('a'), s: +m[2].includes('s'), o: (m[2].match(/u/g)||[]).length || (m[2].includes('d') ? -1 : 0)}; }); }
+function acidDefaults(){ const a = {wave:'saw', pat:acidParse(ACID_PRESETS[0][1]), dr:drumDefaults()}; for(const k in ASPEC) a[k] = ASPEC[k].def; return a; }
+function acidLoad(sv){
+  if(!sv || typeof sv!=='object') return;
+  for(const k in ASPEC) if(typeof sv[k]==='number' && isFinite(sv[k])) ST.acid[k] = Math.max(ASPEC[k].min, Math.min(ASPEC[k].max, Math.round(sv[k])));
+  if(sv.wave==='square') ST.acid.wave = 'square';
+  if(Array.isArray(sv.pat) && sv.pat.length===16) ST.acid.pat = sv.pat.map(q=>{ q = q||{}; const n = Math.round(+q.n); return {n: n>=0 && n<=12 ? n : -1, a: q.a ? 1 : 0, s: q.s ? 1 : 0, o: Math.max(-1, Math.min(3, Math.round(+q.o)||0))}; });
+  if(Array.isArray(sv.dr) && sv.dr.length===4) sv.dr.forEach((r,i)=>{ if(!r) return; if(BYID[r.snd] && !BYID[r.snd].tonal && !BYID[r.snd].mine) ST.acid.dr[i].snd = r.snd; if(Array.isArray(r.st) && r.st.length===16) ST.acid.dr[i].st = r.st.map(x=>x===2 ? 2 : x ? 1 : 0); });
+}
+let ACID_CURVE = null, ACID_CAP = null;
+// the voice: oscillator -> two low-pass filters -> soft clip -> gate -> volume. Works on the live context and on an offline one (for measuring).
+function acidVoice(ac, dest){
+  if(!ACID_CURVE){ ACID_CURVE = new Float32Array(2049); for(let i=0;i<2049;i++) ACID_CURVE[i] = Math.tanh((i/1024-1)*1.2)/Math.tanh(1.2); }
+  if(!ACID_CAP){ ACID_CAP = new Float32Array(2049); for(let i=0;i<2049;i++) ACID_CAP[i] = .9*Math.tanh((i/1024-1)/.9); }      // a soft ceiling, the same at every Drive setting
+  const v = {ac, cap:ac.createWaveShaper(), osc:ac.createOscillator(), inp:ac.createGain(), f1:ac.createBiquadFilter(), f2:ac.createBiquadFilter(), pre:ac.createGain(), sh:ac.createWaveShaper(), post:ac.createGain(), vca:ac.createGain(), out:ac.createGain()};
+  v.f1.type = v.f2.type = 'lowpass'; v.vca.gain.value = 0; v.sh.curve = ACID_CURVE; v.sh.oversample = '2x'; v.cap.curve = ACID_CAP; v.osc.frequency.value = ACID_ROOT;
+  v.osc.connect(v.inp).connect(v.f1).connect(v.f2).connect(v.pre).connect(v.sh).connect(v.post).connect(v.vca).connect(v.cap).connect(v.out); if(dest) v.out.connect(dest);
+  v.osc.start(); return v;
+}
+// knobs. Each knob owns its own setting; the per-note movement (filter sweep, gate, pitch) lives on other settings, so they never fight.
+function acidApply(v, a, k){
+  const put = (prm,val)=>{ if(v.live) prm.setTargetAtTime(val, v.ac.currentTime, .015); else prm.value = val; };
+  if(!k||k==='cut'){ const hz = acidHz(a.cut); put(v.f1.frequency, hz); put(v.f2.frequency, hz); }
+  if(!k||k==='res'){ put(v.f1.Q, a.res*.06); put(v.f2.Q, a.res*.2); }
+  if(!k||k==='drive'){ const g = .3+a.drive/100*5; put(v.pre.gain, g); put(v.post.gain, 1.5/Math.pow(g/.3,.42)); }      // at 0 the voice is clean, so the filter does all the talking
+  if(!k||k==='tune') put(v.osc.detune, a.tune*100);
+  if(!k||k==='vol') put(v.out.gain, Math.pow(a.vol/100,1.5)*1.1);
+  if(!k||k==='wave'){ v.osc.type = a.wave==='square' ? 'square' : 'sawtooth'; put(v.inp.gain, a.wave==='square' ? .55 : .9); }
+  if(v.live){ if(!k||k==='rev') put(v.rev.gain, Math.pow(a.rev/100,1.5)); if(!k||k==='dly') put(v.dly.gain, Math.pow(a.dly/100,1.5)); if(!k||k==='dvol') put(v.dbus.gain, Math.pow(a.dvol/100,1.5)*.7); }
+}
+// one note at time t. glide = slide in from the note before: pitch glides, nothing restarts. len 0 = hold until told otherwise.
+function acidNote(v, a, t, hz, o){
+  const acc = o.acc ? a.acc/100 : 0, lvl = .55 + acc*.4;
+  if(o.glide){ v.osc.frequency.setTargetAtTime(hz, t, .02); if(o.acc) v.vca.gain.setTargetAtTime(lvl, t, .004); }
+  else {
+    v.osc.frequency.cancelScheduledValues(t); v.osc.frequency.setValueAtTime(hz, t);
+    const depth = a.env/100*4200 + acc*1800, tau = o.acc ? .07 : .05 + Math.pow(a.dec/100,1.6)*.75;      // cents the filter opens, and how fast it closes again
+    [v.f1,v.f2].forEach(f=>{ f.detune.cancelScheduledValues(t); f.detune.setValueAtTime(depth, t); f.detune.setTargetAtTime(0, t+.002, tau); });
+    v.vca.gain.cancelScheduledValues(t); v.vca.gain.setTargetAtTime(lvl, t, .002);
+  }
+  if(o.len) v.vca.gain.setTargetAtTime(0, t+o.len, .006);
+}
+// one step of the line. Returns whether the note is being held into the next step (a slide).
+function acidSeq(v, a, s, t, sd, held){
+  const st = a.pat[s], prev = a.pat[(s+15)%16], next = a.pat[(s+1)%16];
+  if(st.n<0){ if(held) v.vca.gain.setTargetAtTime(0, t, .006); return false; }
+  const hold = !!st.s && next.n>=0;
+  acidNote(v, a, t, ACID_ROOT*Math.pow(2,(st.n+st.o*12)/12), {acc:!!st.a, glide: held && !!prev.s && prev.n>=0, len: hold ? 0 : sd*.55});
+  return hold;
+}
+async function acidOffline(a, bpm, bars=1){
+  const sd = 60/bpm/4, oc = new OfflineAudioContext(1, Math.ceil(48000*(sd*16*bars+.3)), 48000), v = acidVoice(oc, oc.destination); acidApply(v, a);
+  let held = false; for(let i=0;i<16*bars;i++) held = acidSeq(v, a, i%16, .02+i*sd, sd, held);
+  return (await oc.startRendering()).getChannelData(0);
+}
+// the 16 steps as a MIDI file: accents are loud notes, slides are notes that overlap the next one (how FL and bass-line plug-ins read them)
+function acidMidiFile(a, bpm){
+  const T = 24, ev = [];
+  a.pat.forEach((st,s)=>{ if(st.n<0) return; const nx = a.pat[(s+1)%16], sl = st.s && nx.n>=0 && s<15, note = 33+st.n+st.o*12+a.tune;
+    ev.push([s*T, 1, 0x90, note, st.a ? 127 : 96]); ev.push([s*T+(sl ? T+8 : 13), 0, 0x80, note, 0]); });
+  ev.sort((x,y)=>x[0]-y[0] || x[1]-y[1]);
+  const vl = n=>{ const b = [n&127]; while(n >>= 7) b.unshift(n&127|128); return b; }, us = Math.round(6e7/bpm);
+  let trk = [0,0xff,0x51,3,us>>16&255,us>>8&255,us&255], at = 0;
+  ev.forEach(e=>{ trk.push(...vl(e[0]-at), e[2], e[3], e[4]); at = e[0]; });
+  trk.push(...vl(Math.max(0,16*T-at)), 0xff, 0x2f, 0);
+  const n = trk.length;
+  return new Uint8Array([0x4d,0x54,0x68,0x64,0,0,0,6,0,0,0,1,0,96, 0x4d,0x54,0x72,0x6b,n>>>24&255,n>>16&255,n>>8&255,n&255, ...trk]);
+}
 function padDefaults(p){ const o = {snd:p.def, mute:false, solo:false}; PARAMS.forEach(q=>o[q.k] = (p.d && q.k in p.d) ? p.d[q.k] : q.def); return o; }
-function freshState(){ const st = {v:2, bpm:122, swing:18, vol:80, pads:{}, m:{revSize:'Hall', dlyTime:3}}; PADS.forEach(p=>st.pads[p.id] = padDefaults(p)); for(const k in MPARAMS) if(k!=='vol') st.m[k] = MPARAMS[k].def; return st; }
+function freshState(){ const st = {v:2, bpm:122, swing:18, vol:80, pads:{}, m:{revSize:'Hall', dlyTime:3}, acid:acidDefaults()}; PADS.forEach(p=>st.pads[p.id] = padDefaults(p)); for(const k in MPARAMS) if(k!=='vol') st.m[k] = MPARAMS[k].def; return st; }
 let ST = freshState();
 try { const saved = JSON.parse(localStorage.getItem('jwpads.state.v2')||'null');
-  if(saved && saved.v===2){ ['bpm','swing','vol'].forEach(k=>{ if(typeof saved[k]==='number') ST[k] = saved[k]; }); Object.assign(ST.m, saved.m||{});
-    PADS.forEach(p=>{ const s = (saved.pads||{})[p.id]; if(s){ Object.assign(ST.pads[p.id], s); if(!BYID[ST.pads[p.id].snd]) ST.pads[p.id].snd = p.def; ST.pads[p.id].solo = false; } }); } } catch(e){}   // solo never survives a restart
+  if(saved && saved.v===2){ ['bpm','swing','vol'].forEach(k=>{ if(typeof saved[k]==='number') ST[k] = saved[k]; }); Object.assign(ST.m, saved.m||{}); acidLoad(saved.acid);
+    PADS.forEach(p=>{ const s = (saved.pads||{})[p.id]; if(s){ Object.assign(ST.pads[p.id], s); if(!BYID[ST.pads[p.id].snd] && !/^smp-/.test(ST.pads[p.id].snd)) ST.pads[p.id].snd = p.def; ST.pads[p.id].solo = false; } }); } } catch(e){}   // solo never survives a restart
 let saveT = 0;
 function save(){ clearTimeout(saveT); saveT = setTimeout(()=>{ try{ localStorage.setItem('jwpads.state.v2', JSON.stringify(ST)); }catch(e){} }, 300); }
 const sndOf = p => BYID[ST.pads[p.id].snd] || BYID[p.def];
 
 /* ============================================================
+   MY SOUNDS — his own samples (sent from JW Sound Cutter, or audio
+   files dropped on this window). Kept in the browser's database,
+   listed in the library under "My sounds", usable on any pad.
+   A sample plays at its own pitch; the pad's Pitch knob moves it.
+   ============================================================ */
+const SMP_CAT = 'My sounds';
+function smpDB(){ return new Promise((res,rej)=>{ const r = indexedDB.open('jwpads-samples',1); r.onupgradeneeded = ()=>r.result.createObjectStore('samples',{keyPath:'id'}); r.onsuccess = ()=>res(r.result); r.onerror = ()=>rej(r.error); }); }
+async function smpTx(mode, fn){ const db = await smpDB(); return new Promise((res,rej)=>{ const tx = db.transaction('samples',mode), q = fn(tx.objectStore('samples')); tx.oncomplete = ()=>{ db.close(); res(q && q.result); }; tx.onerror = ()=>{ db.close(); rej(tx.error); }; }); }
+// Make a recording longer or shorter without changing its pitch (overlap-add, each piece lined up with the one before).
+function stretchWsola(L, R, ratio, sr){
+  const N = Math.round(sr*.04)&~1, Hs = N>>1, Ha = Hs/ratio, tol = Math.round(sr*.008), n = L.length, outN = Math.round(n*ratio), oL = new Float32Array(outN+N), oR = new Float32Array(outN+N);
+  const M = new Float32Array(n); for(let i=0;i<n;i++) M[i] = L[i]+R[i];
+  let prev = 0;
+  for(let k=0; k*Hs<outN; k++){
+    let a = Math.round(k*Ha);
+    if(k>0){ const tg = prev+Hs; let best = 0, bv = -Infinity; for(let d=-tol; d<=tol; d+=2){ const p = a+d; if(p<0 || p+N>=n || tg+N>=n) continue; let c = 0; for(let i=0;i<N;i+=4) c += M[p+i]*M[tg+i]; if(c>bv){ bv = c; best = d; } } a += best; }
+    a = Math.max(0, Math.min(Math.max(0,n-N), a)); const o = k*Hs;
+    for(let i=0;i<N && a+i<n;i++){ const w = (k===0 && i<Hs) ? 1 : .5-.5*Math.cos(2*Math.PI*i/N); oL[o+i] += L[a+i]*w; oR[o+i] += R[a+i]*w; }   // the very first piece keeps its attack untouched
+    prev = a;
+  }
+  return [oL.subarray(0,outN), oR.subarray(0,outN)];
+}
+async function sampleBuf(snd){
+  const fit = snd.bpm>40 ? ST.bpm : 0;                      // a cut that carries its track's tempo follows JW Pads' tempo
+  if(snd.buf && snd.buf.sampleRate===SR && snd.bufFit===fit) return snd.buf;
+  const dec = await new OfflineAudioContext(2, 1, SR).decodeAudioData(snd.wav.slice(0)), n = dec.length;
+  let L = dec.getChannelData(0).slice(), R = dec.getChannelData(dec.numberOfChannels>1 ? 1 : 0).slice();
+  let pk = 0; for(let i=0;i<n;i++){ const a = Math.abs(L[i]), b = Math.abs(R[i]); if(a>pk) pk = a; if(b>pk) pk = b; }
+  const k = pk>1e-5 ? snd.lvl/pk : 0; for(let i=0;i<n;i++){ L[i]*=k; R[i]*=k; }
+  if(fit){ const ratio = snd.bpm/ST.bpm, step = 60/snd.bpm/4; if(Math.abs(ratio-1)>.004 && n/SR>step*1.25 && ratio>.6 && ratio<1.7) [L,R] = stretchWsola(L, R, ratio, SR); }   // short one-shots are left as they are
+  const m = L.length, fade = Math.min(m, Math.floor(SR*.004)); for(let i=m-fade;i<m;i++){ const f = (m-i)/fade; L[i]*=f; R[i]*=f; }
+  const buf = new AudioBuffer({length:m, sampleRate:SR, numberOfChannels:2}); buf.copyToChannel(L,0); buf.copyToChannel(R,1);
+  buf.__peak = pk; snd.buf = buf; snd.bufFit = fit; return buf;
+}
+async function loadSamples(){
+  let recs = []; try { recs = await smpTx('readonly', st=>st.getAll()); } catch(e){ return 0; }
+  let added = 0, newest = null; const ids = new Set(recs.map(r=>r.id));
+  LIB.filter(s=>s.mine && !ids.has(s.id)).forEach(s=>{ LIB.splice(LIB.indexOf(s),1); delete BYID[s.id]; added++; });        // removed elsewhere: drop it here too
+  recs.sort((a,b)=>(a.added||0)-(b.added||0)).forEach(r=>{ if(r.alike && !BYID[r.alike]) return; const old = BYID[r.id]; if(old){ if(old.added!==r.added){ LIB.splice(LIB.indexOf(old),1); delete BYID[r.id]; } else return; }   // sent again: take the new version
+    const s = r.alike ? Object.assign({}, BYID[r.alike], {id:r.id, nm:r.nm, cat:SMP_CAT, mine:true, alike:r.alike, added:r.added}, BYID[r.alike].tonal && r.f0>20 ? {def:r.f0} : {})   // a clean look-alike: the library sound itself, so it plays in tune and in time like any other
+      : {id:r.id, nm:r.nm, cat:SMP_CAT, smp:true, mine:true, wav:r.wav, type:r.type, note:r.note, bpm:r.bpm, added:r.added, lvl:.8, e:'sample', p:{}}; LIB.push(s); BYID[s.id] = s; added++; newest = s; });
+  const n = LIB.filter(s=>s.mine).length, ci = CATS.indexOf(SMP_CAT);
+  if(n && ci<0) CATS.unshift(SMP_CAT); if(!n && ci>=0){ CATS.splice(ci,1); if(libCat===SMP_CAT) libCat = 'All'; }
+  document.getElementById('libcount').textContent = LIB.length.toLocaleString('en-US'); document.title = n ? `JW Pads \u00b7 ${n} of my sounds` : 'JW Pads';
+  if(added){ PADS.forEach(p=>{ if(ctx) preparePad(p); }); refreshPads(); refreshStrips(); select(selId); if(!$('lib').classList.contains('hide')){ drawCats(); drawRows(); } }
+  return added;
+}
+// sounds cut from a track at another tempo drift against the loops: offer to match JW Pads to that track
+function tempoBar(bpm){
+  const want = clamp(Math.round(bpm), 80, 160); let el = document.getElementById('tempobar'); if(want===ST.bpm){ if(el) el.remove(); return; }
+  if(!el){ el = document.createElement('div'); el.id = 'tempobar'; el.style.cssText = 'position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:50;background:#1c1c20;border:1px solid #e74c3c;border-radius:10px;padding:8px 12px;display:flex;gap:10px;align-items:center;font-size:13px;box-shadow:0 6px 24px rgba(0,0,0,.5)'; document.body.appendChild(el); }
+  el.innerHTML = `<span>Your new sounds come from a <b>${want} BPM</b> track. JW Pads is at <b>${ST.bpm}</b>, so they will drift.</span><button class="tb pri" id="tbset">Set JW Pads to ${want}</button><button class="tb" id="tbno">Keep ${ST.bpm}</button>`;
+  el.querySelector('#tbset').onclick = ()=>{ const b = $('bpm'); b.value = want; b.dispatchEvent(new Event('change')); el.remove(); }; el.querySelector('#tbno').onclick = ()=>el.remove();
+}
+async function removeAllSamples(){ const n = LIB.filter(s=>s.mine).length; await smpTx('readwrite', st=>st.clear()); PADS.forEach(p=>{ if(/^smp-/.test(ST.pads[p.id].snd)) ST.pads[p.id].snd = p.def; }); save(); libPick = null; await loadSamples(); return n; }
+async function importFiles(files){
+  let ok = 0, bad = 0;
+  for(const f of files){ try { const wav = await f.arrayBuffer(); await new OfflineAudioContext(2, 1, SR).decodeAudioData(wav.slice(0));
+      const nm = f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim() || 'Sound';
+      await smpTx('readwrite', st=>st.put({id:'smp-'+slug(nm)+'-'+f.size, nm, type:'', note:'', src:f.name, wav, added:Date.now()+ok})); ok++; } catch(e){ bad++; } }
+  await loadSamples();
+  if(ok){ libCat = SMP_CAT; if(!$('lib').classList.contains('hide')){ drawCats(); drawRows(); } else if(selId) openLib(SMP_CAT); }
+  if(bad) $('libinfo').textContent = `${bad} file${bad>1 ? 's' : ''} could not be read as audio.`;
+  return ok;
+}
+async function removeSample(s){
+  await smpTx('readwrite', st=>st.delete(s.id)); LIB.splice(LIB.indexOf(s),1); delete BYID[s.id];
+  if(!LIB.some(x=>x.mine)){ const i = CATS.indexOf(SMP_CAT); if(i>=0) CATS.splice(i,1); if(libCat===SMP_CAT) libCat = 'All'; }
+  PADS.forEach(p=>{ if(ST.pads[p.id].snd===s.id){ ST.pads[p.id].snd = p.def; if(ctx) preparePad(p); } }); save();
+  libPick = null; document.title = LIB.some(x=>x.mine) ? `JW Pads · ${LIB.filter(x=>x.mine).length} of my sounds` : 'JW Pads';
+  document.getElementById('libcount').textContent = LIB.length.toLocaleString('en-US'); refreshPads(); refreshStrips(); select(selId); drawCats(); drawRows();
+}
+
+/* ============================================================
    LIVE AUDIO GRAPH — strips → buses → master → limiter
    ============================================================ */
-let masterIn, master, comp, limiter, trim, recDest, mAn, anL, anR;
+let masterIn, master, comp, limiter, trim, recDest, mAn, anL, anR, AV = null;
 let mHP, mLP, mLo, mMid, mHi, revIn, revConv, revRet, dlyIn, dL, dR, dFb, dlyRet, choIn, choRet;
 const CH = {};
 function makeImpulse(seconds, decay){
@@ -620,6 +845,10 @@ function initAudio(){
     c.mute.connect(masterIn); c.mute.connect(c.rev).connect(revIn); c.mute.connect(c.dly).connect(dlyIn); c.mute.connect(c.cho).connect(choIn); c.mute.connect(c.an);
     CH[p.id] = c;
   });
+  // the acid voice has its own channel into the master, with its own reverb and delay sends
+  AV = acidVoice(ctx, null); AV.live = true; AV.mute = gn(1); AV.rev = gn(0); AV.dly = gn(0); AV.an = ctx.createAnalyser(); AV.an.fftSize = 256;
+  AV.out.connect(AV.mute); AV.mute.connect(masterIn); AV.mute.connect(AV.rev).connect(revIn); AV.mute.connect(AV.dly).connect(dlyIn); AV.mute.connect(AV.an);
+  AV.dbus = gn(1); AV.dmute = gn(1); AV.dbus.connect(AV.dmute).connect(masterIn); AV.dmute.connect(AV.an);
   applyAll();
 }
 const tgt = (prm,v)=>prm.setTargetAtTime(v, ctx.currentTime, .015);
@@ -632,7 +861,7 @@ function applyPad(id,k){
   if(!k||k==='filt') filt(c.hp,c.lp,s.filt);
   if(!k||k==='drive'){ const a = s.drive/100; c.drive.curve = a ? shaperCurve(a) : null; tgt(c.dcomp.gain, 1/Math.pow(1+a*30,.55)); }
   if(!k||k==='rev') tgt(c.rev.gain, Math.pow(s.rev/100,1.5)); if(!k||k==='dly') tgt(c.dly.gain, Math.pow(s.dly/100,1.5)); if(!k||k==='cho') tgt(c.cho.gain, Math.pow(s.cho/100,1.5));
-  if(!k||k==='mute'||k==='solo'){ const anySolo = PADS.some(p=>ST.pads[p.id].solo); PADS.forEach(p=>{ const q = ST.pads[p.id]; tgt(CH[p.id].mute.gain, (q.mute || (anySolo && !q.solo)) ? 0 : 1); }); }
+  if(!k||k==='mute'||k==='solo'){ const anySolo = PADS.some(p=>ST.pads[p.id].solo); PADS.forEach(p=>{ const q = ST.pads[p.id]; tgt(CH[p.id].mute.gain, (q.mute || (anySolo && !q.solo)) ? 0 : 1); }); if(AV){ tgt(AV.mute.gain, anySolo ? 0 : 1); tgt(AV.dmute.gain, anySolo ? 0 : 1); } }
 }
 function applyMaster(k){
   if(!ctx) return; const m = ST.m;
@@ -646,7 +875,8 @@ function applyMaster(k){
   if(!k||k==='cho') tgt(choRet.gain,m.cho/100);
   if(!k||k==='glue'){ const g = m.glue/100; comp.threshold.value = -4-g*20; comp.ratio.value = 1.5+g*5; }
 }
-function applyAll(){ PADS.forEach(p=>applyPad(p.id)); applyMaster(); }
+function applyAcid(k){ if(AV) acidApply(AV, ST.acid, k); }
+function applyAll(){ PADS.forEach(p=>applyPad(p.id)); applyMaster(); applyAcid(); }
 
 /* ---------- get a pad's sound ready (render what its pattern needs) ---------- */
 async function preparePad(p){
@@ -674,9 +904,13 @@ const active = new Set(), queued = new Set(), dequeued = new Set(), stepQ = [];
 const LOOPS = PADS.filter(p=>p.kind==='loop'), PLAY = PADS.filter(p=>p.kind==='play');
 function stepDur(){ return 60/ST.bpm/4; }
 function scheduleStep(s, t){
-  if(s===0){ queued.forEach(id=>active.add(id)); queued.clear(); dequeued.forEach(id=>active.delete(id)); dequeued.clear(); refreshPads(); }
+  if(s===0){ queued.forEach(id=>active.add(id)); queued.clear(); dequeued.forEach(id=>active.delete(id)); dequeued.clear(); refreshPads();
+    if(acidRun==='queued'){ acidRun = 'on'; acidHeld = false; refreshAcid(); } else if(acidRun==='stopping'){ acidRun = 'off'; acidHeld = false; AV.vca.gain.setTargetAtTime(0, t, .006); refreshAcid(); }
+    if(drumRun==='queued'){ drumRun = 'on'; refreshAcid(); } else if(drumRun==='stopping'){ drumRun = 'off'; refreshAcid(); } }
   const swung = (s%2===1) ? t + stepDur()*ST.swing/100 : t;
   for(const L of LOOPS) if(active.has(L.id)) L.fn(s, bar, (note,v,steps,semi)=>trigger(L, swung, note, v, steps, semi));
+  if(acidRun==='on' || acidRun==='stopping') acidHeld = acidSeq(AV, ST.acid, s, swung, stepDur(), acidHeld);
+  if(drumRun==='on' || drumRun==='stopping') drumSeq(s, swung);
   stepQ.push({s,t}); if(stepQ.length>64) stepQ.shift();
 }
 function tick(){
@@ -687,6 +921,28 @@ function tick(){
 try { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),25)'],{type:'text/javascript'}))); w.onmessage = tick; w.onerror = ()=>setInterval(tick,25); }
 catch(e){ setInterval(tick,25); }
 function ensureClock(){ if(clockOn) return; step = 0; bar = 0; nextTime = ctx.currentTime + .06; clockOn = true; }
+/* acid line: starts on the next bar like a loop (straight away when nothing else is playing), stops at the end of the bar */
+let acidRun = 'off', acidHeld = false; const acidKeys = [];
+// nothing playing at all: start again from step 1 straight away. Otherwise wait for the next bar.
+const idle = ()=>active.size===0 && queued.size===0 && acidRun==='off' && drumRun==='off';
+function runNext(r){ if(r==='on') return 'stopping'; if(r==='stopping') return 'on'; if(r==='queued') return 'off'; if(idle()){ step = 0; nextTime = ctx.currentTime+.06; stepQ.length = 0; return 'on'; } return 'queued'; }
+function toggleAcid(){ if(!started) return; ensureClock(); if(acidRun==='off') acidHeld = false; acidRun = runNext(acidRun); refreshAcid(); }
+function toggleDrums(){ if(!started) return; ensureClock(); drumRun = runNext(drumRun); refreshAcid(); }
+let drumRun = 'off'; const DRB = [];
+function prepareDrums(only){ ST.acid.dr.forEach((r,j)=>{ if(only!=null && only!==j) return; const snd = BYID[r.snd]; if(!snd) return; Promise.resolve(render(snd, null, 0)).then(b=>{ if(ST.acid.dr[j].snd===r.snd) DRB[j] = b; }); }); }
+function drumHit(i, t, v=1){ const b = DRB[i]; if(!b || !AV) return; const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = b; g.gain.value = v; src.connect(g).connect(AV.dbus); src.onended = ()=>g.disconnect(); src.start(t); }
+function drumSeq(s, t){ ST.acid.dr.forEach((r,i)=>{ const v = r.st[s]; if(!v) return; drumHit(i, t); if(v===2) drumHit(i, t+stepDur()/2, .8); }); }
+function acidStop(){ acidRun = 'off'; drumRun = 'off'; acidHeld = false; acidKeys.length = 0; if(AV){ AV.vca.gain.cancelScheduledValues(ctx.currentTime); AV.vca.gain.setTargetAtTime(0, ctx.currentTime, .01); } refreshAcid(); }
+// playing it by hand (a MIDI keyboard, or a click on a note name): one note at a time, and a new note while one is held slides to it
+function acidLiveOn(semi, vel){
+  if(!started || !AV) return; const t = ctx.currentTime+.003, glide = acidKeys.length>0; acidKeys.push(semi);
+  acidNote(AV, ST.acid, t, ACID_ROOT*Math.pow(2,semi/12), {acc: vel>=110, glide, len:0});
+}
+function acidLiveOff(semi){
+  const i = acidKeys.lastIndexOf(semi); if(i<0 || !AV) return; acidKeys.splice(i,1); const t = ctx.currentTime+.003;
+  if(acidKeys.length) AV.osc.frequency.setTargetAtTime(ACID_ROOT*Math.pow(2,acidKeys[acidKeys.length-1]/12), t, .02);
+  else { AV.vca.gain.cancelScheduledValues(t); AV.vca.gain.setTargetAtTime(0, t, .008); }
+}
 
 /* ============================================================
    UI
@@ -705,6 +961,8 @@ function frame(){
       PADS.forEach(p=>led(meterEls[p.id], p.id, CH[p.id].an));
       led(mastLeds[0], '_L', anL); led(mastLeds[1], '_R', anR);
     }
+    if(tab==='acid'){ led(acMeter, '_ac', AV.an); const col = (acidRun==='on' || acidRun==='stopping' || drumRun==='on' || drumRun==='stopping') ? shown : -1;
+      if(col!==acCol){ if(acCol>=0) acCols[acCol].forEach(c=>c.classList.remove('now')); if(col>=0) acCols[col].forEach(c=>c.classList.add('now')); acCol = col; } }
   }
   requestAnimationFrame(frame);
 }
@@ -741,17 +999,17 @@ function toggleLoop(id){
   refreshPads();
 }
 function hit(p){ if(!started) return; trigger(p, ctx.currentTime+.003); const el = padEls[p.id], sp = stripEls[p.id]; el.classList.add('flash'); sp.classList.add('flash'); setTimeout(()=>{ el.classList.remove('flash'); sp.classList.remove('flash'); },120); }
-function stopAll(){ active.clear(); queued.clear(); dequeued.clear(); refreshPads(); }
+function stopAll(){ active.clear(); queued.clear(); dequeued.clear(); refreshPads(); acidStop(); }
 
 /* controls: sliders, knobs, faders and switch buttons all share one wiring */
 const UPD = {};
 function reg(scope,k,fn){ (UPD[scope+'|'+k] || (UPD[scope+'|'+k] = [])).push(fn); }
 const real   = scope => scope==='sel' ? selId : scope;
-const specOf = (scope,k)=> scope==='master' ? MPARAMS[k] : PSPEC[k];
-const valOf  = (scope,k)=> scope==='master' ? (k==='vol' ? ST.vol : ST.m[k]) : ST.pads[scope][k];
-const defOf  = (scope,k)=> scope==='master' ? MPARAMS[k].def : (k in (PAD[scope].d||{}) ? PAD[scope].d[k] : PSPEC[k].def);
+const specOf = (scope,k)=> scope==='master' ? MPARAMS[k] : scope==='acid' ? ASPEC[k] : PSPEC[k];
+const valOf  = (scope,k)=> scope==='master' ? (k==='vol' ? ST.vol : ST.m[k]) : scope==='acid' ? ST.acid[k] : ST.pads[scope][k];
+const defOf  = (scope,k)=> scope==='master' ? MPARAMS[k].def : scope==='acid' ? ASPEC[k].def : (k in (PAD[scope].d||{}) ? PAD[scope].d[k] : PSPEC[k].def);
 function setParam(scope, k, v){
-  if(scope==='master'){ if(k==='vol') ST.vol = v; else ST.m[k] = v; applyMaster(k); } else { ST.pads[scope][k] = v; applyPad(scope,k); }
+  if(scope==='master'){ if(k==='vol') ST.vol = v; else ST.m[k] = v; applyMaster(k); } else if(scope==='acid'){ ST.acid[k] = v; applyAcid(k); } else { ST.pads[scope][k] = v; applyPad(scope,k); }
   syncUI(scope, k); save();
 }
 function syncUI(scope, k){
@@ -859,18 +1117,88 @@ const mastLeds = [...mast.querySelectorAll('.led i')];
 function refreshStrips(){ PADS.forEach(p=>{ const s = stripEls[p.id], q = ST.pads[p.id]; s.querySelector('.nm').textContent = sndOf(p).nm; s.classList.toggle('sel', p.id===selId);
   s.querySelector('.mute').classList.toggle('on', q.mute); s.querySelector('.solo').classList.toggle('on', q.solo); PARAMS.forEach(r=>syncUI(p.id,r.k)); }); }
 
+/* acid tab */
+const acGrid = $('acgrid'), acCols = Array.from({length:16}, ()=>[]), acMeter = document.querySelector('.ac-meter .led i'); let acCol = -1;
+const NOTE_NM = ['A','A#','B','C','C#','D','D#','E','F','F#','G','G#','A'], IN_KEY = [0,2,3,5,7,8,10,12];
+(function buildAcid(){
+  $('acknobs').append(knob('acid','cut','CUTOFF','var(--acid)','big'), knob('acid','res','RESONANCE','var(--acid)','big'), knob('acid','env','ENVELOPE','var(--acid)'), knob('acid','dec','DECAY','var(--acid)'),
+    knob('acid','acc','ACCENT','var(--perc)'), knob('acid','drive','DRIVE','var(--perc)'), knob('acid','tune','TUNE','#aab'), knob('acid','dly','DELAY','var(--perc)'), knob('acid','rev','REVERB','var(--drums)'), knob('acid','vol','VOLUME','#fff'), knob('acid','dvol','DRUMS','var(--drums)'));
+  const line = (label, cls, lbCls, data)=>{ const lb = mk('lb '+lbCls); lb.textContent = label; Object.assign(lb.dataset, data); acGrid.appendChild(lb);
+    for(let s=0;s<16;s++){ const c = mk('c '+cls+(s%4===0 ? ' b4' : '')); c.dataset.s = s; Object.assign(c.dataset, data); acGrid.appendChild(c); acCols[s].push(c); } };
+  for(let n=12;n>=0;n--) line(NOTE_NM[n]+(n===12 ? ' high' : n===0 ? ' low' : ''), IN_KEY.includes(n) ? 'sc' : '', 'nt'+(IN_KEY.includes(n) ? ' key' : ''), {n});
+  [['a','Accent'],['s','Slide'],['u','Octave up'],['d','Octave down']].forEach(([f,nm],i)=>line(nm, 'f f-'+f+(i===0 ? ' gap' : ''), i===0 ? 'gap' : '', {f}));
+  DRUM_ROWS.forEach(([nm],d)=>{ const lb = mk('lb dr'+(d===0 ? ' gap' : ''), '<i data-dir="-1">◀</i><span>'+nm+'</span><i data-dir="1">▶</i>'); lb.dataset.d = d; acGrid.appendChild(lb);
+    for(let s=0;s<16;s++){ const c = mk('c f d'+(d===0 ? ' gap' : '')+(s%4===0 ? ' b4' : '')); c.dataset.s = s; c.dataset.d = d; acGrid.appendChild(c); acCols[s].push(c); } });
+  ACID_PRESETS.forEach(([nm],i)=>$('acpreset').add(new Option('Line: '+nm, i))); $('acpreset').add(new Option('My own line', -1));
+})();
+function drawAcid(){
+  acGrid.querySelectorAll('.c').forEach(c=>{ const s = +c.dataset.s, st = ST.acid.pat[s], f = c.dataset.f;
+    if(c.dataset.d){ const v = ST.acid.dr[+c.dataset.d].st[s]; c.classList.toggle('on', v>0); c.textContent = v===2 ? '2' : ''; return; }
+    c.classList.toggle('on', f ? (st.n>=0 && (f==='a' ? !!st.a : f==='s' ? !!st.s : f==='u' ? st.o>=1 : st.o===-1)) : st.n===+c.dataset.n);
+    if(f==='u') c.textContent = st.n>=0 && st.o>1 ? '+'+st.o : ''; });
+  acGrid.querySelectorAll('.lb.dr').forEach(lb=>{ const snd = BYID[ST.acid.dr[+lb.dataset.d].snd]; lb.title = (snd ? snd.nm : '')+' · click to hear it, arrows change the sound'; });
+  const txt = JSON.stringify(ST.acid.pat); $('acpreset').value = ACID_PRESETS.findIndex(p=>JSON.stringify(acidParse(p[1]))===txt);
+  [...$('acwave').children].forEach(b=>b.classList.toggle('on', b.dataset.w===ST.acid.wave));
+}
+function refreshAcid(){ [['acplay',acidRun,'5'],['drplay',drumRun,'6']].forEach(([id,r,key])=>{ const b = $(id); if(!b) return; b.classList.toggle('on', r==='on' || r==='stopping'); b.classList.toggle('wait', r==='queued' || r==='stopping');
+  b.lastChild.textContent = (r==='on' ? 'playing' : r==='queued' ? 'next bar' : r==='stopping' ? 'stopping' : 'off') + ' · key ' + key; }); }
+function syncAcid(){ for(const k in ASPEC) syncUI('acid',k); drawAcid(); refreshAcid(); }
+// the typing keyboard as a small piano (only while the Acid tab is open): the home row is A minor from A, the row above fills the notes in between
+const ACID_KEYS = {a:0, w:1, s:2, d:3, r:4, f:5, t:6, g:7, h:8, u:9, j:10, i:11, k:12, l:14, ';':15}, acDown = {}; let acKbOct = 1;
+function showKbOct(){ $('ackoct').textContent = 'now ' + ['very low','low','middle','high'][acKbOct]; }
+showKbOct();
+const acKeysUp = code=>{ if(code in acDown){ acidLiveOff(acDown[code]); delete acDown[code]; } };
+window.addEventListener('keyup', e=>acKeysUp(e.code)); window.addEventListener('blur', ()=>Object.keys(acDown).forEach(acKeysUp));
+let acHeldLb = null;
+acGrid.addEventListener('pointerdown', e=>{
+  const lb = e.target.closest('.lb.nt'); if(lb){ acHeldLb = +lb.dataset.n; acidLiveOn(acHeldLb, 90); return; }
+  const dl = e.target.closest('.lb.dr'); if(dl){ const d = +dl.dataset.d, r = ST.acid.dr[d], dir = +(e.target.dataset.dir||0);
+    if(dir){ const list = LIB.filter(x=>x.cat===DRUM_ROWS[d][2] && !x.mine && !x.tonal), i = list.findIndex(x=>x.id===r.snd); r.snd = list[(i+dir+list.length)%list.length].id; save(); drawAcid();
+      if(started) Promise.resolve(render(BYID[r.snd], null, 0)).then(b=>{ if(r.snd===ST.acid.dr[d].snd){ DRB[d] = b; drumHit(d, ctx.currentTime+.003); } }); }
+    else if(started) drumHit(d, ctx.currentTime+.003);
+    return; }
+  const c = e.target.closest('.c'); if(!c) return; const st = ST.acid.pat[+c.dataset.s], f = c.dataset.f;
+  if(c.dataset.d){ const r = ST.acid.dr[+c.dataset.d]; r.st[+c.dataset.s] = (r.st[+c.dataset.s]+1)%3; save(); drawAcid(); return; }
+  if(!f) st.n = st.n===+c.dataset.n ? -1 : +c.dataset.n;
+  else if(st.n<0) return;
+  else if(f==='a') st.a = st.a ? 0 : 1; else if(f==='s') st.s = st.s ? 0 : 1; else if(f==='u') st.o = st.o<1 ? 1 : st.o<3 ? st.o+1 : 0; else st.o = st.o===-1 ? 0 : -1;
+  save(); drawAcid();
+});
+window.addEventListener('pointerup', ()=>{ if(acHeldLb!==null){ acidLiveOff(acHeldLb); acHeldLb = null; } });
+$('acplay').onclick = e=>{ toggleAcid(); e.currentTarget.blur(); }; $('drplay').onclick = e=>{ toggleDrums(); e.currentTarget.blur(); };
+$('acwave').onclick = e=>{ const b = e.target.closest('button'); if(!b) return; ST.acid.wave = b.dataset.w; applyAcid('wave'); save(); drawAcid(); b.blur(); };
+$('acpreset').onchange = e=>{ const i = +e.target.value; if(i>=0){ ST.acid.pat = acidParse(ACID_PRESETS[i][1]); save(); drawAcid(); } e.target.blur(); };
+$('acrand').onclick = e=>{ const pick = [0,0,0,3,5,7,10,12,12,2,8];
+  ST.acid.pat = Array.from({length:16}, (_,s)=>{ const rest = s%4!==0 && Math.random()<.25; return {n: rest ? -1 : pick[Math.floor(Math.random()*pick.length)], a: +(Math.random()<.22), s: +(Math.random()<.2), o: Math.random()<.14 ? 1 : 0}; });
+  save(); drawAcid(); e.currentTarget.blur(); };
+$('acclear').onclick = e=>{ ST.acid.pat = acidParse('- - - - - - - - - - - - - - - -'); save(); drawAcid(); e.currentTarget.blur(); };
+$('acmid').onclick = e=>{ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([acidMidiFile(ST.acid, ST.bpm)], {type:'audio/midi'})); a.download = 'JW-Acid-line-'+ST.bpm+'bpm.mid'; a.click(); e.currentTarget.blur(); };
+// MIDI in: a keyboard plays the voice (A1 = the low A of the editor), a hard key press is an accent; knob 74 or the mod wheel = Cutoff, knob 71 = Resonance
+function acidMidiMsg(e){ const d = e.data, c = d[0]&0xf0;
+  if(c===0x90 && d[2]>0) acidLiveOn(d[1]-33, d[2]); else if(c===0x80 || c===0x90) acidLiveOff(d[1]-33);
+  else if(c===0xb0){ if(d[1]===74 || d[1]===1) setParam('acid','cut',Math.round(d[2]/127*100)); else if(d[1]===71) setParam('acid','res',Math.round(d[2]/127*100)); } }
+async function acidMidi(){
+  const say = t=>{ $('acmidist').textContent = t; };
+  if(!navigator.requestMIDIAccess){ say('MIDI is not available in this window.'); return 'none'; }
+  say('Waiting for the browser to allow MIDI. If it asks, choose Allow.');
+  try { const m = await navigator.requestMIDIAccess(); const hook = ()=>{ const ins = [...m.inputs.values()]; ins.forEach(i=>{ i.onmidimessage = acidMidiMsg; });
+      say(ins.length ? 'MIDI in: '+ins.map(i=>i.name).join(', ') : 'MIDI is on, but no keyboard or controller is plugged in.'); return ins.length; };
+    m.onstatechange = hook; const n = hook(); try { localStorage.setItem('jwpads.midi','1'); } catch(x){} return 'ok '+n; }
+  catch(x){ say('The browser blocked MIDI.'); return 'blocked'; }
+}
+
 /* tabs */
 let tab = 'pads';
 document.querySelectorAll('.tabs button[data-tab]').forEach(b=>b.onclick = ()=>{ tab = b.dataset.tab;
   document.querySelectorAll('.tabs button[data-tab]').forEach(x=>x.classList.toggle('on', x===b));
-  ['pads','mixer'].forEach(t=>$('tab-'+t).classList.toggle('hide', t!==tab)); });
+  ['pads','mixer','acid'].forEach(t=>$('tab-'+t).classList.toggle('hide', t!==tab)); });
 $('resetall').onclick = ()=>{ if(!confirm('Reset every pad, the mixer and the FX back to how they started?')) return;
-  const bpmKeep = ST.bpm; ST = freshState(); ST.bpm = bpmKeep; save(); if(ctx){ applyAll(); PADS.forEach(p=>preparePad(p)); } syncAll(); };
-function syncAll(){ $('bpm').value = ST.bpm; $('swing').value = ST.swing; for(const k in MPARAMS) syncUI('master',k); syncUI('master','revSize'); syncUI('master','dlyTime'); refreshPads(); refreshStrips(); select(selId); }
+  const bpmKeep = ST.bpm, lineKeep = ST.acid.pat, drKeep = ST.acid.dr; ST = freshState(); ST.bpm = bpmKeep; ST.acid.pat = lineKeep; ST.acid.dr = drKeep; save(); if(ctx){ applyAll(); PADS.forEach(p=>preparePad(p)); } syncAll(); };
+function syncAll(){ $('bpm').value = ST.bpm; $('swing').value = ST.swing; for(const k in MPARAMS) syncUI('master',k); syncUI('master','revSize'); syncUI('master','dlyTime'); refreshPads(); refreshStrips(); select(selId); syncAcid(); }
 
 /* library browser */
 let libCat = 'All', libPick = null, libTok = 0;
-function openLib(){ libPick = sndOf(PAD[selId]); libCat = libPick.cat; $('libq').value = ''; $('lib').classList.remove('hide'); drawCats(); drawRows(); }
+function openLib(cat){ libPick = sndOf(PAD[selId]); libCat = cat || libPick.cat; $('libq').value = ''; $('lib').classList.remove('hide'); drawCats(); drawRows(); }
 function closeLib(){ $('lib').classList.add('hide'); }
 function drawCats(){
   const el = $('cats'); el.innerHTML = '';
@@ -880,7 +1208,7 @@ function drawCats(){
 function libList(){ const q = $('libq').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   return LIB.filter(s=>(q.length || libCat==='All' || s.cat===libCat) && q.every(w=>(s.nm+' '+s.cat).toLowerCase().includes(w))); }
 function drawRows(){
-  const p = PAD[selId], cur = sndOf(p), el = $('rows'), list = libList(); el.innerHTML = '';
+  const p = PAD[selId], cur = sndOf(p), el = $('rows'), list = libList(); el.innerHTML = ''; $('libdel').classList.toggle('hide', !(libPick && libPick.mine)); $('libdelall').classList.toggle('hide', libCat!==SMP_CAT);
   $('libttl').textContent = `Sound for pad ${p.key.toUpperCase()}`;
   const frag = document.createDocumentFragment();
   list.forEach(s=>{ const d = document.createElement('div'); d.textContent = s.nm; d.title = s.nm; d.dataset.id = s.id;
@@ -892,19 +1220,26 @@ function drawRows(){
 $('rows').addEventListener('click', e=>{ const d = e.target.closest('div[data-id]'); if(d) pickRow(BYID[d.dataset.id]); });
 $('rows').addEventListener('dblclick', e=>{ const d = e.target.closest('div[data-id]'); if(d){ pickRow(BYID[d.dataset.id]); useRow(); } });
 async function pickRow(s){
-  libPick = s; $('rows').querySelectorAll('.on').forEach(x=>x.classList.remove('on'));
+  libPick = s; $('libdel').classList.toggle('hide', !s.mine); $('rows').querySelectorAll('.on').forEach(x=>x.classList.remove('on'));
   const d = $('rows').querySelector(`div[data-id="${s.id}"]`); if(d){ d.classList.add('on'); d.scrollIntoView({block:'nearest'}); }
   if(!started) return; const tok = ++libTok, p = PAD[selId], nd = p.needs[0];
   const buf = await render(s, s.tonal ? nd.note : null, s.tonal && nd.steps ? Math.min(nd.steps*stepDur(),1.5) : 0); if(tok!==libTok) return;
   const src = ctx.createBufferSource(); src.buffer = buf; src.playbackRate.value = Math.pow(2, ST.pads[selId].pitch/12); src.connect(CH[selId].in); src.start();
 }
 function useRow(){ if(libPick){ setSound(selId, libPick.id, false); closeLib(); } }
+$('libdelall').onclick = async ()=>{ const n = LIB.filter(s=>s.mine).length; if(n && confirm('Remove all '+n+' of my sounds from JW Pads? This cannot be undone.')){ await removeAllSamples(); drawCats(); drawRows(); } };
+$('libadd').onclick = ()=>$('libfile').click(); $('libfile').onchange = e=>{ const f = [...e.target.files]; e.target.value = ''; if(f.length) importFiles(f); };
+$('libdel').onclick = ()=>{ if(libPick && libPick.mine && confirm('Remove "'+libPick.nm+'" from My sounds?')) removeSample(libPick); };
+window.addEventListener('dragover', e=>e.preventDefault());
+window.addEventListener('drop', e=>{ e.preventDefault(); const f = [...e.dataTransfer.files]; if(f.length) importFiles(f); });
+try { new BroadcastChannel('jwpads').onmessage = ()=>loadSamples(); } catch(e){}
+window.addEventListener('focus', ()=>loadSamples());
 $('libuse').onclick = useRow; $('libclose').onclick = closeLib; $('libq').addEventListener('input', drawRows);
 $('lib').addEventListener('pointerdown', e=>{ if(e.target===$('lib')) closeLib(); });
 
 /* header controls */
 $('bpm').addEventListener('change', e=>{ ST.bpm = clamp(+e.target.value||122,80,160); e.target.value = ST.bpm; e.target.blur(); save(); if(!ctx) return; applyMaster('bpm');
-  clearTimeout(window.__bpmT); window.__bpmT = setTimeout(()=>PADS.forEach(p=>{ if(sndOf(p).sus && p.needs.some(n=>n.steps)) preparePad(p); }), 200); });
+  clearTimeout(window.__bpmT); window.__bpmT = setTimeout(()=>PADS.forEach(p=>{ if((sndOf(p).sus && p.needs.some(n=>n.steps)) || sndOf(p).bpm) preparePad(p); }), 200); });
 $('swing').addEventListener('input', e=>{ ST.swing = +e.target.value; save(); }); $('swing').addEventListener('pointerup', e=>e.target.blur());
 $('vol').addEventListener('input', e=>setParam('master','vol',+e.target.value)); reg('master','vol',v=>{ if(+$('vol').value!==v) $('vol').value = v; }); $('vol').addEventListener('pointerup', e=>e.target.blur());
 $('stopall').addEventListener('click', stopAll);
@@ -955,6 +1290,11 @@ window.addEventListener('keydown', e=>{
   if(e.repeat || typing || e.ctrlKey || e.altKey || e.metaKey) return;
   const k = e.key.toLowerCase();
   if(k===' '){ e.preventDefault(); stopAll(); return; }
+  if(k==='5'){ toggleAcid(); return; }
+  if(k==='6'){ toggleDrums(); return; }
+  if(tab==='acid'){ if(k==='z' || k==='x'){ acKbOct = clamp(acKbOct+(k==='x' ? 1 : -1), 0, 3); showKbOct(); return; }
+    if(k in ACID_KEYS){ if(!(e.code in acDown)){ acDown[e.code] = ACID_KEYS[k]+acKbOct*12; acidLiveOn(acDown[e.code], e.shiftKey ? 120 : 90); } return; }
+    if(!/^[1-4]$/.test(k)) return; }
   const p = keyPad[k]; if(p){ p.kind==='loop' ? toggleLoop(p.id) : hit(p); }
 });
 
@@ -992,24 +1332,53 @@ out1.addEventListener('change', ()=>{ applyOutputs(); out1.blur(); }); out2.addE
 if(navigator.mediaDevices) navigator.mediaDevices.addEventListener('devicechange', ()=>{ if(started) listOutputs(); });
 
 /* ---------- start ---------- */
-let ready = null;
+let ready = null; const SERVICE_MODE = /service/.test(location.hash);
 function startSound(){
   if(started) return;
   initAudio(); ctx.resume(); started = true;
   const g = $('gate'); if(g) g.remove();
   ready = Promise.all(PADS.map(p=>preparePad(p))).then(()=>{ window.__ready = true; });
-  listOutputs();
+  listOutputs(); prepareDrums();
+  if(!SERVICE_MODE && localStorage.getItem('jwpads.midi')==='1') acidMidi();
 }
 $('gate').addEventListener('pointerdown', startSound);
-syncAll();
-window.__jw = { LIB, BYID, PADS, PAD, CH, render, renderNow, get ST(){ return ST; }, get ctx(){ return ctx; }, setParam, setSound, toggleLoop, stopAll, select, active };
+syncAll(); loadSamples();
+// The Sound Cutter opens this page unseen (#service) to read the library and have sounds rendered. No audio starts here.
+const SERVICE = /service/.test(location.hash);
+window.addEventListener('message', async e=>{ const m = e.data||{}; if(m.jw!=='req' || !e.source) return; const reply = (o,tr)=>e.source.postMessage(Object.assign({jw:'res', n:m.n}, o), '*', tr||[]);
+  try { if(m.cmd==='list') reply({list:LIB.filter(s=>!s.mine).map(s=>({id:s.id, nm:s.nm, cat:s.cat, tonal:!!s.tonal, sus:!!s.sus, def:s.def||0}))});
+    else if(m.cmd==='render'){ const s = BYID[m.id]; if(!s || s.smp){ reply({err:'unknown sound'}); return; } const b = await render(s, s.tonal ? (m.note||s.def) : null, s.sus ? (m.len||.35) : 0), L = b.getChannelData(0).slice(), R = b.getChannelData(1).slice(); reply({sr:b.sampleRate, L:L.buffer, R:R.buffer}, [L.buffer, R.buffer]); } } catch(x){ reply({err:String(x)}); } });
+window.__jw = { stretchWsola, removeAllSamples, tempoBar, loadSamples, importFiles, removeSample, sampleBuf, smpTx, trigger, hit, LIB, BYID, PADS, PAD, CH, render, renderNow, get ST(){ return ST; }, get ctx(){ return ctx; }, setParam, setSound, toggleLoop, stopAll, select, active, get AV(){ return AV; }, get acidRun(){ return acidRun; }, get drumRun(){ return drumRun; }, toggleDrums, drumHit, DRB, prepareDrums, acidVoice, acidApply, acidNote, acidSeq, acidOffline, acidMidiFile, acidParse, acidDefaults, acidMidi, acidLiveOn, acidLiveOff, toggleAcid, ACID_PRESETS, ASPEC, acidHz, get mAn(){ return mAn; } };
 window.addEventListener('load', ()=>{
+  if(SERVICE) return;
   // opened from the Work-group button the browser allows sound straight away: skip the click
   const probe = new AudioContext();
   if(probe.state === 'running'){ probe.close(); startSound(); } else probe.close();
   // test hooks: #test=<seconds> plays the kick loop, #out=<name>&also=<name> picks outputs
   const pick = (sel, key)=>{ const mm = location.hash.match(new RegExp(key+'=([^&]+)')); if(!mm) return; const want = decodeURIComponent(mm[1]).toLowerCase(); const o = [...sel.options].find(o=>o.text.toLowerCase().includes(want)); if(o) sel.value = o.value; };
   if(/out=|also=/.test(location.hash)){ const wait = ()=>{ if(!started || out1.options.length < 2){ setTimeout(wait, 200); return; } pick(out1,'out'); pick(out2,'also'); applyOutputs(); }; wait(); }
+  if(/clearmine/.test(location.hash)){ (async ()=>{ const names = (await smpTx('readonly', st=>st.getAll())).map(r=>r.nm); await removeAllSamples(); document.title = `JW Pads \u00b7 cleared ${names.length}: ${names.join(', ').slice(0,180)}`; })(); }
+  // #padhit: put the probe cut on the last live pad, press the pad for real, read the meters, then put the pad back exactly and remove the probe. Result goes in the window title.
+  if(/padhit/.test(location.hash)){ const go = async ()=>{ if(!window.__ready){ setTimeout(go, 200); return; } await loadSamples(); const s = BYID['smp-zz-selftest']; if(!s){ document.title = 'JW Pads · padhit: probe not found'; return; }
+    const before = localStorage.getItem('jwpads.state.v2'), padsBefore = JSON.stringify(ST.pads), p = PAD.p8, keep = ST.pads.p8.snd, d = new Float32Array(mAn.fftSize), c = new Float32Array(CH.p8.an.fftSize);
+    ST.pads.p8.snd = s.id; await preparePad(p); const buf = p.bufs.values().next().value; hit(p); let pk = 0, ck = 0; const t0 = performance.now();
+    while(performance.now()-t0 < 700){ mAn.getFloatTimeDomainData(d); for(const v of d) if(Math.abs(v)>pk) pk = Math.abs(v); CH.p8.an.getFloatTimeDomainData(c); for(const v of c) if(Math.abs(v)>ck) ck = Math.abs(v); await new Promise(r=>setTimeout(r,5)); }
+    ST.pads.p8.snd = keep; await preparePad(p); await removeSample(s); clearTimeout(saveT); if(before!==null) localStorage.setItem('jwpads.state.v2', before);
+    const same = JSON.stringify(ST.pads)===padsBefore && localStorage.getItem('jwpads.state.v2')===before;
+    document.title = `JW Pads · padhit "${s.nm}" pad , · pad meter ${ck.toFixed(3)} · master ${pk.toFixed(3)} · ${(buf.length/buf.sampleRate*1000|0)}ms at ${ST.bpm} BPM · pads restored ${same ? 'yes' : 'NO'} · my sounds ${LIB.filter(x=>x.mine).length}`; }; go(); }
+  // #padtest: play the probe sample the Sound Cutter left, read the level on the master meter, show it in the window title, then remove the probe
+  if(/padtest/.test(location.hash)){ const go = async ()=>{ if(!window.__ready){ setTimeout(go, 200); return; } await loadSamples(); const s = BYID['smp-zz-selftest']; if(!s){ document.title = 'JW Pads · padtest: probe not found'; return; }
+    const buf = await sampleBuf(s), src = ctx.createBufferSource(), d = new Float32Array(mAn.fftSize); src.buffer = buf; src.connect(CH.p1.in); src.start(); let pk = 0; const t0 = performance.now();
+    while(performance.now()-t0 < 600){ mAn.getFloatTimeDomainData(d); for(const v of d) if(Math.abs(v)>pk) pk = Math.abs(v); await new Promise(r=>setTimeout(r,5)); }
+    await removeSample(s); document.title = `JW Pads · padtest peak ${pk.toFixed(3)} · ctx ${ctx.state} · out ${(window.__outputs||{}).main||'?'}`; }; go(); }
+  // #acidtest: play the acid line for real for two bars, read its meter and the master meter, ask for MIDI, show it all in the window title. Changes nothing that is saved.
+  if(/acidtest/.test(location.hash)){ const go = async ()=>{ if(!window.__ready){ setTimeout(go, 200); return; } const keep = localStorage.getItem('jwpads.state.v2');
+    toggleAcid(); toggleDrums(); const d = new Float32Array(AV.an.fftSize), mm = new Float32Array(mAn.fftSize); let pk = 0, mp = 0; const t0 = performance.now(), len = stepDur()*32*1000;
+    while(performance.now()-t0 < len){ AV.an.getFloatTimeDomainData(d); for(const x of d) if(Math.abs(x)>pk) pk = Math.abs(x); mAn.getFloatTimeDomainData(mm); for(const x of mm) if(Math.abs(x)>mp) mp = Math.abs(x); await new Promise(r=>setTimeout(r,5)); }
+    const was = acidRun+' + drums '+drumRun; stopAll(); await new Promise(r=>setTimeout(r,400)); AV.an.getFloatTimeDomainData(d); let tail = 0; for(const x of d) if(Math.abs(x)>tail) tail = Math.abs(x);
+    let midi = 'n/a'; try { midi = await Promise.race([acidMidi(), new Promise(r=>setTimeout(()=>r('no answer'), 4000))]); } catch(x){ midi = 'error'; }
+    clearTimeout(saveT); const same = localStorage.getItem('jwpads.state.v2')===keep;
+    document.title = `JW Pads · acidtest ran "${was}" at ${ST.bpm} BPM · acid meter ${pk.toFixed(3)} · master ${mp.toFixed(3)} · after stop ${tail.toFixed(4)} · midi ${midi} · saved state untouched ${same ? 'yes' : 'NO'}`; }; go(); }
   const m = location.hash.match(/test=(\d+)/);
   if(m){ const go = ()=>{ if(!window.__ready){ setTimeout(go, 200); return; } setTimeout(()=>{ toggleLoop('kick'); setTimeout(stopAll, (+m[1])*1000); }, 1200); }; go(); }
 });
